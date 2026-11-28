@@ -1,4 +1,5 @@
 name: a8
+# v2
 on:
   push:
     paths: ['.github/workflows/a8.yml']
@@ -14,6 +15,8 @@ jobs:
           python-version: '3.12'
       - name: run
         run: |
+          exec > /tmp/all.log 2>&1
+          set -x
           git clone -q --depth 1 https://github.com/Edge0-AI/Audio8_TTS a8
           cd a8/onnx_runtime
           python -m venv .venv
@@ -33,5 +36,5 @@ jobs:
         run: |
           git config user.name bot; git config user.email bot@example.com
           git checkout -q --orphan a8-out; git rm -rfq . || true
-          cp /tmp/out.wav /tmp/reg.txt /tmp/code.txt /tmp/ls.txt /tmp/srv.log . || true
+          cp /tmp/all.log /tmp/out.wav /tmp/reg.txt /tmp/code.txt /tmp/ls.txt /tmp/srv.log . || true
           git add -A; git commit -qm out; git push -f origin a8-out

@@ -1,5 +1,7 @@
 name: t
-on: [push, workflow_dispatch]
+on: [workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   w:
     runs-on: windows-latest
@@ -20,6 +22,14 @@ jobs:
           [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
           $bmp.Save("$PWD\shot1.png")
           Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object Name, MainWindowTitle | Out-String
+      - name: commit shot
+        shell: pwsh
+        run: |
+          git config user.name bot
+          git config user.email bot@example.com
+          git add shot1.png
+          git commit -m shot
+          git push
       - uses: actions/upload-artifact@v4
         with:
           name: shots

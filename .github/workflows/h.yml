@@ -10,9 +10,19 @@ jobs:
       - run: |
           git clone -q --depth 1 https://github.com/juspay/hyperswitch hs
           cd hs
-          { git log -1 --format='%h %s'; } > ../hlog.txt 2>&1 || true
-          timeout 600 docker compose up -d --quiet-pull > ../up.txt 2>&1 || echo "compose up failed" >> ../hlog.txt
-          { echo "== superposition-init logs"; docker compose logs superposition-init 2>&1 | tail -30; echo "== migration_runner logs"; docker compose logs migration_runner 2>&1 | tail -30; echo "== superposition"; docker compose logs superposition 2>&1 | tail -10; } >> ../hlog.txt 2>&1 || true
+          git log -1 --format='%h %s' > ../hlog.txt
+          # fix 1: seed script needs bash (alpine sh fails on C-style for loops)
+          sed -i 's|apk add --no-cache curl jq yq \&\& sh /seed_superposition.sh|apk add --no-cache bash curl jq yq \&\& bash /seed_superposition.sh|' docker-compose.yml
+          # fix 2: stale diesel print_schema patch fails; migrations themselves are fine, skip schema dump
+          : > diesel.toml
+          grep -n "bash /seed" docker-compose.yml >> ../hlog.txt || echo "sed1 no match" >> ../hlog.txt
+          timeout 900 docker compose up -d --quiet-pull > ../up.txt 2>&1 || echo "compose up failed" >> ../hlog.txt
+          tail -5 ../up.txt >> ../hlog.txt
+          for i in $(seq 1 30); do code=$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/health) || true; echo "try $i http $code" >> ../hlog.txt; [ "$code" = 200 ] && break; sleep 10; done
+          echo "== health body" >> ../hlog.txt; curl -s localhost:8080/health >> ../hlog.txt || true; echo >> ../hlog.txt; curl -s localhost:8080/health/ready >> ../hlog.txt || true
+          echo >> ../hlog.txt; docker compose ps >> ../hlog.txt 2>&1 || true
+          docker compose logs superposition-init 2>&1 | tail -8 >> ../hlog.txt || true
+          docker compose logs migration_runner 2>&1 | tail -5 >> ../hlog.txt || true
           cd ..
           git config user.name bot; git config user.email b@x.y
           git checkout --orphan h-out; git rm -rf . -q || true

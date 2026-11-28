@@ -18,11 +18,11 @@ jobs:
           grep -n "bash /seed" docker-compose.yml >> ../hlog.txt || echo "sed1 no match" >> ../hlog.txt
           timeout 900 docker compose up -d --quiet-pull > ../up.txt 2>&1 || echo "compose up failed" >> ../hlog.txt
           tail -5 ../up.txt >> ../hlog.txt
-          for i in $(seq 1 30); do code=$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/health) || true; echo "try $i http $code" >> ../hlog.txt; [ "$code" = 200 ] && break; sleep 10; done
+          for i in $(seq 1 6); do code=$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/health) || true; echo "try $i http $code" >> ../hlog.txt; [ "$code" = 200 ] && break; sleep 10; done
           echo "== health body" >> ../hlog.txt; curl -s localhost:8080/health >> ../hlog.txt || true; echo >> ../hlog.txt; curl -s localhost:8080/health/ready >> ../hlog.txt || true
           echo >> ../hlog.txt; docker compose ps >> ../hlog.txt 2>&1 || true
-          docker compose logs superposition-init 2>&1 | tail -8 >> ../hlog.txt || true
-          docker compose logs migration_runner 2>&1 | tail -5 >> ../hlog.txt || true
+          docker compose logs hyperswitch-server 2>&1 | tail -25 >> ../hlog.txt || true
+          docker compose logs migration_runner 2>&1 | tail -3 >> ../hlog.txt || true
           cd ..
           git config user.name bot; git config user.email b@x.y
           git checkout --orphan h-out; git rm -rf . -q || true

@@ -1,0 +1,26 @@
+07:55:25 [App     ] OpenMVS x64 v2.4.0
+07:55:25 [App     ] Build date: Jan 19 2026, 23:24:23
+07:55:25 [App     ] CPU: Intel(R) Xeon(R) 6975P-C (4 cores)
+07:55:25 [App     ] RAM: 15.33GB Physical Memory 3.00GB Virtual Memory
+07:55:25 [App     ] OS: Linux 7.0.0-1018-aws (x86_64)
+07:55:25 [App     ] Disk: 87.31GB (144.26GB) space
+07:55:25 [App     ] SSE & AVX compatible CPU & OS detected
+07:55:25 [App     ] Command line: DensifyPointCloud --help
+07:55:25 [App     ] Available options:
+
+Generic options:
+  -h [ --help ]                         produce this help message
+  -w [ --working-folder ] arg           working directory (default current 
+                                        directory)
+  -c [ --config-file ] arg (=DensifyPointCloud.cfg)
+07:55:25 [App     ] OpenMVS x64 v2.4.0
+07:55:25 [App     ] Build date: Jan 19 2026, 23:24:23
+07:55:25 [App     ] CPU: Intel(R) Xeon(R) 6975P-C (4 cores)
+07:55:25 [App     ] RAM: 15.33GB Physical Memory 3.00GB Virtual Memory
+07:55:25 [App     ] OS: Linux 7.0.0-1018-aws (x86_64)
+---TESTS
+07:55:25 [App     ] All unit tests passed (19ms)
+07:55:25 [App     ] MEMORYINFO: {
+07:55:25 [App     ] 	VmPeak:	   32336 kB
+07:55:25 [App     ] 	VmSize:	   32336 kB
+07:55:25 [App     ] } ENDINFO

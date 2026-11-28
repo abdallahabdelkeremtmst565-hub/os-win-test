@@ -1,0 +1,36 @@
++ git clone -q --depth 1 https://github.com/Edge0-AI/Audio8_TTS a8
++ cd a8/onnx_runtime
++ python -m venv .venv
++ .venv/bin/pip -q install -r requirements.txt huggingface_hub gTTS
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3
+[notice] To update, run: python -m pip install --upgrade pip
++ .venv/bin/pip -q install --no-deps tokenizers==0.22.2
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3
+[notice] To update, run: python -m pip install --upgrade pip
++ .venv/bin/python -c 'from huggingface_hub import snapshot_download as s; s('\''Audio8/Audio8-TTS-Preview-0.6B-ONNX-INT4'\'',local_dir='\''model'\'')'
+Fetching 15 files:   0%|          | 0/15 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 15 files:   7%|▋         | 1/15 [00:00<00:02,  5.47it/s]Fetching 15 files:  33%|███▎      | 5/15 [00:00<00:00, 13.85it/s]Fetching 15 files:  47%|████▋     | 7/15 [00:00<00:00,  8.84it/s]Fetching 15 files:  67%|██████▋   | 10/15 [00:00<00:00, 11.22it/s]Fetching 15 files:  80%|████████  | 12/15 [00:01<00:00,  6.58it/s]Fetching 15 files:  87%|████████▋ | 13/15 [00:02<00:00,  3.91it/s]Fetching 15 files:  93%|█████████▎| 14/15 [00:03<00:00,  2.39it/s]Fetching 15 files: 100%|██████████| 15/15 [00:03<00:00,  2.73it/s]Fetching 15 files: 100%|██████████| 15/15 [00:03<00:00,  4.25it/s]
++ .venv/bin/python -c 'from gtts import gTTS; gTTS('\''The quick brown fox jumps over the lazy dog near the quiet river bank.'\'',lang='\''en'\'').save('\''/tmp/ref.mp3'\'')'
++ export ARKTTS_THREADS=2
++ ARKTTS_THREADS=2
++ .venv/bin/uvicorn arktts_runtime.service:app --app-dir . --port 8024
+++ seq 1 60
++ for i in $(seq 1 60)
++ curl -s localhost:8024/api/health
++ sleep 2
++ for i in $(seq 1 60)
++ curl -s localhost:8024/api/health
++ sleep 2
++ for i in $(seq 1 60)
++ curl -s localhost:8024/api/health
+{"ok":true,"precision":"int4","codec_precision":"fp16","providers":{"slow":["CPUExecutionProvider"],"fast":["CPUExecutionProvider"],"decoder":["CPUExecutionProvider"]}}+ break
++ curl -s -F audio=@/tmp/ref.mp3 -F 'text=The quick brown fox jumps over the lazy dog near the quiet river bank.' -F name=ref localhost:8024/api/voices/register
++ tee /tmp/reg.txt
+{"ok":true,"voice":{"name":"ref","reference_text":"The quick brown fox jumps over the lazy dog near the quiet river bank.","shape":[10,116],"dtype":"uint16","sample_rate":44100,"source_audio":"ref.mp3","source_sample_rate":24000,"source_sha256":"6e81c107e905cbc6e0cdaff9654b36f6c52d8965f39f4c72e8dbb3254eddd459","model_fingerprint":"62dcff0adf6c2535b3260467a7c1d482b556da57266c96a444518b76e140d2c3","created_at":"2026-11-28T05:36:30.532476+00:00","source_kind":"web_registration"}}+ curl -s -o /tmp/out.wav -w '%{http_code}\n' -H 'content-type: application/json' -d '{"model":"tts-1","input":"Hello, this is a locally cloned voice running on a CPU.","voice":"ref"}' localhost:8024/v1/audio/speech
++ tee /tmp/code.txt
+200
++ ls -la /tmp/out.wav
++ tee /tmp/ls.txt
+-rw-r--r-- 1 runner runner 368684 Nov 28 05:36 /tmp/out.wav

@@ -1,0 +1,23 @@
+name: f
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  f:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir app && cd app
+          curl -sL -o c.yml https://raw.githubusercontent.com/maybe-finance/maybe/main/compose.example.yml
+          head -c 300 c.yml > ../flog.txt
+          sed -i 's/^\(\s*SECRET_KEY_BASE:\).*/\1 ${SECRET_KEY_BASE:-a7523c3d0ae56415046ad8abae168d71074a79534a7062258f8d1d51ac2f76d3c8e0e8d0c1bc4b0d0b3d1b6b1b8b2b1b}/' c.yml
+          export SECRET_KEY_BASE=$(openssl rand -hex 64)
+          timeout 600 docker compose -f c.yml up -d >> ../flog.txt 2>&1 || echo "compose failed" >> ../flog.txt
+          for i in $(seq 1 30); do code=$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/sessions/new); echo "try $i http $code" >> ../flog.txt; [ "$code" = 200 ] && break; sleep 10; done
+          curl -s localhost:3000/sessions/new | grep -io '<title>[^<]*' >> ../flog.txt || true
+          docker compose -f c.yml ps >> ../flog.txt 2>&1 || true
+          cd ..
+          git config user.name bot; git config user.email b@x.y
+          git checkout --orphan f-out; git rm -rf . -q || true
+          git add flog.txt; git commit -qm out; git push -f origin f-out

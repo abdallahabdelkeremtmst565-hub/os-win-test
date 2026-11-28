@@ -16,7 +16,7 @@ jobs:
           # fix 2: stale diesel print_schema patch fails; migrations themselves are fine, skip schema dump
           : > diesel.toml
           grep -n "bash /seed" docker-compose.yml >> ../hlog.txt || echo "sed1 no match" >> ../hlog.txt
-          timeout 900 docker compose up -d --quiet-pull > ../up.txt 2>&1 || echo "compose up failed" >> ../hlog.txt
+          timeout 900 docker compose up -d --quiet-pull hyperswitch-server > ../up.txt 2>&1 || echo "compose up failed" >> ../hlog.txt
           tail -5 ../up.txt >> ../hlog.txt
           for i in $(seq 1 6); do code=$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/health) || true; echo "try $i http $code" >> ../hlog.txt; [ "$code" = 200 ] && break; sleep 10; done
           echo "== health body" >> ../hlog.txt; curl -s localhost:8080/health >> ../hlog.txt || true; echo >> ../hlog.txt; curl -s localhost:8080/health/ready >> ../hlog.txt || true

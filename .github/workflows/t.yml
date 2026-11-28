@@ -17,6 +17,10 @@ jobs:
           $exe.FullName
           Start-Process $exe.FullName
           Start-Sleep 30
+          Add-Type -Namespace W -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);'
+          Get-Process WindowsTerminal -ErrorAction SilentlyContinue | ForEach-Object { [W.U]::ShowWindow($_.MainWindowHandle,6) | Out-Null }
+          Get-Process Openscreen | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { [W.U]::ShowWindow($_.MainWindowHandle,3) | Out-Null; [W.U]::SetForegroundWindow($_.MainWindowHandle) | Out-Null }
+          Start-Sleep 5
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing
           $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
           $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height

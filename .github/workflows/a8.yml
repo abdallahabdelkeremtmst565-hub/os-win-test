@@ -1,5 +1,5 @@
 name: a8
-# v2
+# v3
 on:
   push:
     paths: ['.github/workflows/a8.yml']
@@ -24,11 +24,10 @@ jobs:
           .venv/bin/pip -q install --no-deps tokenizers==0.22.2
           .venv/bin/python -c "from huggingface_hub import snapshot_download as s; s('Audio8/Audio8-TTS-Preview-0.6B-ONNX-INT4',local_dir='model')"
           .venv/bin/python -c "from gtts import gTTS; gTTS('The quick brown fox jumps over the lazy dog near the quiet river bank.',lang='en').save('/tmp/ref.mp3')"
-          ffmpeg -y -loglevel error -i /tmp/ref.mp3 /tmp/ref.wav
           export ARKTTS_THREADS=2
           .venv/bin/uvicorn arktts_runtime.service:app --app-dir . --port 8024 > /tmp/srv.log 2>&1 &
           for i in $(seq 1 60); do curl -s localhost:8024/api/health && break; sleep 2; done
-          curl -s -F audio=@/tmp/ref.wav -F "text=The quick brown fox jumps over the lazy dog near the quiet river bank." -F name=ref localhost:8024/api/voices/register | tee /tmp/reg.txt
+          curl -s -F audio=@/tmp/ref.mp3 -F "text=The quick brown fox jumps over the lazy dog near the quiet river bank." -F name=ref localhost:8024/api/voices/register | tee /tmp/reg.txt
           curl -s -o /tmp/out.wav -w "%{http_code}\n" -H 'content-type: application/json' -d '{"model":"tts-1","input":"Hello, this is a locally cloned voice running on a CPU.","voice":"ref"}' localhost:8024/v1/audio/speech | tee /tmp/code.txt
           ls -la /tmp/out.wav | tee /tmp/ls.txt
       - name: publish

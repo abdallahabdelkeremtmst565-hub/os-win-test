@@ -1,0 +1,42 @@
+name: y
+on:
+  push:
+    paths: ['.github/workflows/y.yml']
+permissions:
+  contents: write
+jobs:
+  w:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: install and run
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/FrigadeHQ/yogurt/releases/download/v0.3.82/Yogurt-windows-x64-setup.exe -OutFile s.exe
+          Start-Process .\s.exe -ArgumentList '/S' -Wait
+          Get-ChildItem $env:LOCALAPPDATA\Programs | Out-String
+          $exe = Get-ChildItem $env:LOCALAPPDATA\Programs -Recurse -Filter Yogurt.exe | Select-Object -First 1
+          $exe.FullName
+          Start-Process $exe.FullName
+          Start-Sleep 40
+          Add-Type -Namespace W -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);'
+          Get-Process WindowsTerminal -ErrorAction SilentlyContinue | ForEach-Object { [W.U]::ShowWindow($_.MainWindowHandle,6) | Out-Null }
+          Get-Process Yogurt -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { [W.U]::ShowWindow($_.MainWindowHandle,3) | Out-Null; [W.U]::SetForegroundWindow($_.MainWindowHandle) | Out-Null }
+          Start-Sleep 5
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("$PWD\yshot.png")
+          Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object Name, MainWindowTitle | Out-String | Tee-Object -FilePath ylog.txt
+      - name: publish
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name bot
+          git config user.email bot@example.com
+          git checkout --orphan y-out
+          git rm -rf . | Out-Null
+          git add yshot.png ylog.txt -f
+          git commit -m out
+          git push -f origin y-out

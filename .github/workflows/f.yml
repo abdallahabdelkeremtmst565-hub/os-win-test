@@ -31,6 +31,11 @@ jobs:
           PY
           sed -i 's/^          //' shot.py
           python shot.py >> flog.txt 2>&1 || echo "shot failed" >> flog.txt
+          exit 0
+      - if: always()
+        run: |
           git config user.name bot; git config user.email b@x.y
-          git checkout --orphan f-out; git rm -rf . -q || true
-          git add flog.txt dash.png budget.png accounts.png tx.png 2>/dev/null; git commit -qm out; git push -f origin f-out
+          git checkout --orphan f-out; git rm -rf . -q
+          git add -f flog.txt dash.png budget.png accounts.png tx.png
+          git status --short | head
+          git commit -qm out; git push -f origin f-out

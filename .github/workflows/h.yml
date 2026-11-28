@@ -10,11 +10,9 @@ jobs:
       - run: |
           git clone -q --depth 1 https://github.com/juspay/hyperswitch hs
           cd hs
-          { git log -1 --format='%h %s'; ls docker-compose*.yml; } > ../hlog.txt 2>&1 || true
-          timeout 900 docker compose up -d --quiet-pull >> ../hlog.txt 2>&1 || echo "compose up failed/timeout" >> ../hlog.txt
-          for i in $(seq 1 40); do curl -s localhost:8080/health && break; sleep 10; done >> ../hlog.txt 2>&1 || true
-          echo >> ../hlog.txt; curl -s localhost:8080/health/ready >> ../hlog.txt 2>&1 || true
-          docker compose ps >> ../hlog.txt 2>&1 || true
+          { git log -1 --format='%h %s'; } > ../hlog.txt 2>&1 || true
+          timeout 600 docker compose up -d --quiet-pull > ../up.txt 2>&1 || echo "compose up failed" >> ../hlog.txt
+          { echo "== superposition-init logs"; docker compose logs superposition-init 2>&1 | tail -30; echo "== migration_runner logs"; docker compose logs migration_runner 2>&1 | tail -30; echo "== superposition"; docker compose logs superposition 2>&1 | tail -10; } >> ../hlog.txt 2>&1 || true
           cd ..
           git config user.name bot; git config user.email b@x.y
           git checkout --orphan h-out; git rm -rf . -q || true

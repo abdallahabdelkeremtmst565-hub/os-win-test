@@ -1,0 +1,49 @@
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 0.000s
+
+OK
+=== google/skills
+Repository: google/skills
+Stars: 24927
+Forks: 2077
+License: Apache License 2.0
+Age since creation: 241 days
+Days since last push: 0 days
+Archived: False
+
+No red flags found.
+Verdict: LOW
+=== atuizz/posewear
+Repository: atuizz/posewear
+Stars: 2305
+Forks: 510
+License: MIT License
+Age since creation: 28 days
+Days since last push: 1 days
+Archived: False
+
+No red flags found.
+Verdict: LOW
+=== xevrion/hatchzip
+Repository: xevrion/hatchzip
+Stars: 3211
+Forks: 112
+License: Apache License 2.0
+Age since creation: 37 days
+Days since last push: 0 days
+Archived: False
+
+No red flags found.
+Verdict: LOW
+=== lucasapolinarioo/zapfast-plus
+Repository: lucasapolinarioo/zapfast-plus
+Stars: 41
+Forks: 1
+License: MIT License
+Age since creation: 1 days
+Days since last push: 0 days
+Archived: False
+
+No red flags found.
+Verdict: LOW

@@ -1,0 +1,23 @@
+web http 200
+bin/rails demo_data:default                                 # Load full realistic demo dataset
+bin/rails demo_data:empty                                   # Load empty demo dataset (no financial data)
+bin/rails demo_data:new_user                                # Load new-user demo dataset (family created but not onboarded)
+I, [2026-11-28T10:35:19.134752 #47]  INFO -- : [Sync] [36f0569c-8369-4b8d-b51d-15cd410e06a5] [Account] [5725cd9c-c841-4cc7-a0c0-8cfd25444377] [Holding::ForwardCalculator] Preloading 0 securities for account 5725cd9c-c841-4cc7-a0c0-8cfd25444377
+I, [2026-11-28T10:35:19.135109 #47]  INFO -- : [Sync] [36f0569c-8369-4b8d-b51d-15cd410e06a5] [Account] [5725cd9c-c841-4cc7-a0c0-8cfd25444377] Persisting 0 holdings
+I, [2026-11-28T10:35:19.135607 #47]  INFO -- : [Sync] [36f0569c-8369-4b8d-b51d-15cd410e06a5] [Account] [5725cd9c-c841-4cc7-a0c0-8cfd25444377] Clearing all holdings (no securities)
+I, [2026-11-28T10:35:19.139180 #47]  INFO -- : [Sync] [36f0569c-8369-4b8d-b51d-15cd410e06a5] [Account] [5725cd9c-c841-4cc7-a0c0-8cfd25444377] Persisting 1 balances
+I, [2026-11-28T10:35:19.140909 #47]  INFO -- : [Sync] [36f0569c-8369-4b8d-b51d-15cd410e06a5] [Account] [5725cd9c-c841-4cc7-a0c0-8cfd25444377] Balance update: cash=0.0, total=2000.0
+I, [2026-11-28T10:35:19.144859 #47]  INFO -- : [Sync] [36f0569c-8369-4b8d-b51d-15cd410e06a5] [Account] [5725cd9c-c841-4cc7-a0c0-8cfd25444377] changing from syncing to completed (event: complete!)
+I, [2026-11-28T10:35:19.146081 #47]  INFO -- : [Sync] [36f0569c-8369-4b8d-b51d-15cd410e06a5] [Account] [5725cd9c-c841-4cc7-a0c0-8cfd25444377] Performing post-sync for Account (5725cd9c-c841-4cc7-a0c0-8cfd25444377)
+✅ Realistic demo data loaded successfully!
+⏱️  generate_default_data! completed in 92.45s
+
+📊 Validation Summary-------------------
+Entries total:              8093
+Trade entries:             528 (✅)
+Txn categorization:        87.7% (>=75% ✅)
+🎉 Demo data ready in 92.48s
+http://localhost:3000/
+budget http://localhost:3000/budgets/nov-2026 Maybe
+accounts http://localhost:3000/accounts Maybe
+tx http://localhost:3000/transactions Maybe

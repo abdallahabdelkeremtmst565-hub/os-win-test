@@ -6,6 +6,7 @@ jobs:
   m:
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
       - run: |
           mkdir mvs && cd mvs
           curl -sL -o u.zip https://github.com/cdcseacave/openMVS/releases/download/v2.4.0/OpenMVS_Ubuntu_x64.zip

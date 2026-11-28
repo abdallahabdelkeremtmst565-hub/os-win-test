@@ -10,14 +10,26 @@ jobs:
       - run: |
           mkdir app && cd app
           curl -sL -o c.yml https://raw.githubusercontent.com/maybe-finance/maybe/main/compose.example.yml
-          head -c 300 c.yml > ../flog.txt
-          sed -i 's/^\(\s*SECRET_KEY_BASE:\).*/\1 ${SECRET_KEY_BASE:-a7523c3d0ae56415046ad8abae168d71074a79534a7062258f8d1d51ac2f76d3c8e0e8d0c1bc4b0d0b3d1b6b1b8b2b1b}/' c.yml
           export SECRET_KEY_BASE=$(openssl rand -hex 64)
-          timeout 600 docker compose -f c.yml up -d >> ../flog.txt 2>&1 || echo "compose failed" >> ../flog.txt
-          for i in $(seq 1 30); do code=$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/sessions/new) || true; echo "try $i http $code" >> ../flog.txt; [ "$code" = 200 ] && break; sleep 10; done
-          curl -s localhost:3000/sessions/new | grep -io '<title>[^<]*' >> ../flog.txt || true
-          docker compose -f c.yml ps >> ../flog.txt 2>&1 || true
+          timeout 600 docker compose -f c.yml up -d > ../up.txt 2>&1 || echo "compose failed" >> ../flog.txt
+          for i in $(seq 1 30); do code=$(curl -s -o /dev/null -w '%{http_code}' localhost:3000/sessions/new) || true; [ "$code" = 200 ] && break; sleep 10; done
+          echo "web http $code" > ../flog.txt
+          docker compose -f c.yml exec -T web bin/rails -T 2>&1 | grep -i demo >> ../flog.txt || echo "no demo task listed" >> ../flog.txt
+          docker compose -f c.yml exec -T web bin/rails demo_data:default 2>&1 | tail -15 >> ../flog.txt || echo "demo_data failed" >> ../flog.txt
           cd ..
+          pip install -q playwright && playwright install --with-deps chromium >/dev/null 2>&1
+          cat > shot.py <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              b=p.chromium.launch(); pg=b.new_page(viewport={'width':1400,'height':900})
+              pg.goto('http://localhost:3000/sessions/new'); pg.fill('input[name=email]','user@maybe.local'); pg.fill('input[name=password]','password'); pg.click('button[type=submit], input[type=submit]'); pg.wait_for_timeout(5000)
+              pg.screenshot(path='dash.png'); print(pg.url)
+              for name,path in [('budget','/budgets'),('accounts','/accounts'),('tx','/transactions')]:
+                  pg.goto('http://localhost:3000'+path); pg.wait_for_timeout(3000); pg.screenshot(path=name+'.png'); print(name,pg.url, pg.title())
+              b.close()
+          PY
+          sed -i 's/^          //' shot.py
+          python shot.py >> flog.txt 2>&1 || echo "shot failed" >> flog.txt
           git config user.name bot; git config user.email b@x.y
           git checkout --orphan f-out; git rm -rf . -q || true
-          git add flog.txt; git commit -qm out; git push -f origin f-out
+          git add flog.txt dash.png budget.png accounts.png tx.png 2>/dev/null; git commit -qm out; git push -f origin f-out

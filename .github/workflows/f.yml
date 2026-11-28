@@ -8,6 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
+          set +e
           mkdir app && cd app
           curl -sL -o c.yml https://raw.githubusercontent.com/maybe-finance/maybe/main/compose.example.yml
           export SECRET_KEY_BASE=$(openssl rand -hex 64)

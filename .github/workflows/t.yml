@@ -6,6 +6,7 @@ jobs:
   w:
     runs-on: windows-latest
     steps:
+      - uses: actions/checkout@v4
       - name: install and run
         shell: pwsh
         run: |
@@ -15,7 +16,7 @@ jobs:
           $exe = Get-ChildItem $env:LOCALAPPDATA\Programs -Recurse -Filter Openscreen.exe | Select-Object -First 1
           $exe.FullName
           Start-Process $exe.FullName
-          Start-Sleep 25
+          Start-Sleep 30
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing
           $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
           $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height

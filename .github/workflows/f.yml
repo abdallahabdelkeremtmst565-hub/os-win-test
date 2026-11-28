@@ -36,6 +36,6 @@ jobs:
         run: |
           git config user.name bot; git config user.email b@x.y
           git checkout --orphan f-out; git rm -rf . -q
-          git add -f flog.txt up.txt *.png
+          git add -f flog.txt up.txt; git add -f *.png || true
           git status --short | head
           git commit -qm out; git push -f origin f-out
